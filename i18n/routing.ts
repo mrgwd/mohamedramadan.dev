@@ -9,6 +9,9 @@ export const routing = defineRouting({
   defaultLocale: "en",
   // Used to disable locale detection from the Accept-Language header
   localeDetection: false,
+  // hreflang tags come from page metadata (lib/seo.tsx); the middleware's Link
+  // header would add a conflicting x-default pointing at a redirect
+  alternateLinks: false,
 });
 
 // Lightweight wrappers around Next.js' navigation APIs
