@@ -21,6 +21,7 @@ import {
   AUTHOR_NAME,
   getAlternates,
   getOpenGraph,
+  toISODate,
   twitterDefaults,
 } from "@/lib/seo";
 
@@ -56,8 +57,8 @@ export async function generateMetadata({
       title,
       description,
       type: "article",
-      publishedTime: frontmatter.createdAt,
-      modifiedTime: frontmatter.updatedAt,
+      publishedTime: toISODate(frontmatter.createdAt),
+      modifiedTime: toISODate(frontmatter.updatedAt),
       authors: [frontmatter.author ?? AUTHOR_NAME],
       tags: frontmatter.tags,
     },

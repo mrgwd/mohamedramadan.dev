@@ -65,3 +65,15 @@ export const twitterDefaults: NonNullable<Metadata["twitter"]> = {
   creator: SOCIALS.twitter,
   site: SOCIALS.twitter,
 };
+
+/** gray-matter turns `2025-10-14` into a Date but leaves `2024-9-15` a string. */
+export function toISODate(value: unknown) {
+  if (!value) return undefined;
+  if (value instanceof Date) return value.toISOString();
+  // Treat date-only strings as UTC so the day doesn't shift with server timezone.
+  const match = String(value).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  const date = match
+    ? new Date(Date.UTC(+match[1], +match[2] - 1, +match[3]))
+    : new Date(String(value));
+  return isNaN(date.getTime()) ? undefined : date.toISOString();
+}
