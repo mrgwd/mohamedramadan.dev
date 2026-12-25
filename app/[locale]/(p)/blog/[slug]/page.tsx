@@ -17,6 +17,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { incrementView } from "@/lib/actions";
 import { getPostStats } from "@/utils/blog.ts/getPostStats";
+import {
+  AUTHOR_NAME,
+  getAlternates,
+  getOpenGraph,
+  twitterDefaults,
+} from "@/lib/seo";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -37,23 +43,26 @@ export async function generateMetadata({
   const { frontmatter } = post;
   const title = frontmatter.title;
   const description = frontmatter.description?.slice(0, 160) || "";
+  const path = `/blog/${slug}`;
 
   return {
     title,
     description,
     keywords: frontmatter.tags,
-    authors: frontmatter.author ? [{ name: frontmatter.author }] : undefined,
+    authors: [{ name: frontmatter.author ?? AUTHOR_NAME }],
+    alternates: getAlternates(locale, path),
     openGraph: {
+      ...getOpenGraph(locale, path),
       title,
       description,
       type: "article",
-      locale,
       publishedTime: frontmatter.createdAt,
       modifiedTime: frontmatter.updatedAt,
+      authors: [frontmatter.author ?? AUTHOR_NAME],
       tags: frontmatter.tags,
     },
     twitter: {
-      card: "summary_large_image",
+      ...twitterDefaults,
       title,
       description,
     },

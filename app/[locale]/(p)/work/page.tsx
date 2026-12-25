@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { use, ViewTransition } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getAlternates, getOpenGraph, twitterDefaults } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -13,10 +14,15 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "work" });
+  const title = t("metadata.title");
+  const description = t("metadata.description");
   return {
-    title: t("metadata.title"),
-    description: t("metadata.description"),
+    title,
+    description,
     keywords: t.raw("metadata.keywords"),
+    alternates: getAlternates(locale, "/work"),
+    openGraph: { ...getOpenGraph(locale, "/work"), title, description },
+    twitter: { ...twitterDefaults, title, description },
   };
 }
 

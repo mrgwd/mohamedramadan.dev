@@ -4,7 +4,7 @@ import ConsoleBanner from "@/components/consoleBanner";
 import Decoration from "@/components/decoration/decoration";
 import FallingStars from "@/components/decoration/fallingStars";
 import GTag from "@/scripts/gtag";
-import opengraphImage from "@/app/opengraph-image.jpg";
+import { AUTHOR_NAME, SITE_URL } from "@/lib/seo";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -31,16 +31,20 @@ export async function generateMetadata({
     },
     description: t("home.metadata.description"),
     keywords: t.raw("home.metadata.keywords"),
-    metadataBase: new URL("https://mohamedramadan.dev"),
-    openGraph: {
-      images: {
-        url: opengraphImage.src,
-        alt: "Opengraph Image",
-      },
-    },
+    metadataBase: new URL(SITE_URL),
+    applicationName: AUTHOR_NAME,
+    authors: [{ name: AUTHOR_NAME, url: SITE_URL }],
+    creator: AUTHOR_NAME,
     robots: {
       index: true,
       follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
   };
 }

@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { use, ViewTransition } from "react";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getAlternates, getOpenGraph, twitterDefaults } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -21,14 +22,14 @@ export async function generateMetadata({
     title,
     description,
     keywords: t.raw("metadata.keywords"),
+    alternates: getAlternates(locale, "/blog"),
     openGraph: {
+      ...getOpenGraph(locale, "/blog"),
       title,
       description,
-      type: "website",
-      locale,
     },
     twitter: {
-      card: "summary_large_image",
+      ...twitterDefaults,
       title,
       description,
     },

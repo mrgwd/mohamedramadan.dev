@@ -12,8 +12,30 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { ViewTransition } from "react";
 import { SOCIALS } from "@/constants/social";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getAlternates, getOpenGraph, twitterDefaults } from "@/lib/seo";
+import { Metadata } from "next";
 import { use } from "react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale });
+  const title = t("common.metadata.default");
+  const description = t("home.metadata.description");
+
+  // Title and description are inherited from the layout. The canonical stays
+  // here so that 404s and future pages don't inherit the home page's URL.
+  return {
+    alternates: getAlternates(locale),
+    openGraph: { ...getOpenGraph(locale), title, description },
+    twitter: { ...twitterDefaults, title, description },
+  };
+}
 
 export default function Home({
   params,
