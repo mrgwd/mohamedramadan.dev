@@ -13,7 +13,14 @@ import { Link } from "@/i18n/routing";
 import { ViewTransition } from "react";
 import { SOCIALS } from "@/constants/social";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getAlternates, getOpenGraph, twitterDefaults } from "@/lib/seo";
+import {
+  getAlternates,
+  getOpenGraph,
+  JsonLd,
+  personJsonLd,
+  SITE_URL,
+  twitterDefaults,
+} from "@/lib/seo";
 import { Metadata } from "next";
 import { use } from "react";
 
@@ -45,8 +52,25 @@ export default function Home({
   const { locale } = use(params);
   setRequestLocale(locale);
   const t = useTranslations("home");
+  const tCommon = useTranslations("common.metadata");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: tCommon("default"),
+        description: t("metadata.description"),
+        inLanguage: locale,
+        publisher: { "@id": personJsonLd["@id"] },
+      },
+      { ...personJsonLd, description: t("metadata.description") },
+    ],
+  };
   return (
     <div className="layout space-y-8">
+      <JsonLd data={jsonLd} />
       <HeroSection className="relative">
         <HeroSection.BackLink href="/">{""}</HeroSection.BackLink>
         <div className="flex items-center justify-between">

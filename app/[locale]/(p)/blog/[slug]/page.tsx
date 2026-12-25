@@ -18,9 +18,13 @@ import { routing } from "@/i18n/routing";
 import { incrementView } from "@/lib/actions";
 import { getPostStats } from "@/utils/blog.ts/getPostStats";
 import {
+  absoluteUrl,
   AUTHOR_NAME,
   getAlternates,
   getOpenGraph,
+  JsonLd,
+  localizedPath,
+  personJsonLd,
   toISODate,
   twitterDefaults,
 } from "@/lib/seo";
@@ -98,12 +102,27 @@ export default async function Post({
   }
 
   const { content, frontmatter, headings } = post;
+  const postUrl = absoluteUrl(localizedPath(locale, `/blog/${slug}`));
+  const blogPostingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: frontmatter.title,
+    description: frontmatter.description,
+    url: postUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+    inLanguage: locale,
+    datePublished: toISODate(frontmatter.createdAt),
+    dateModified: toISODate(frontmatter.updatedAt ?? frontmatter.createdAt),
+    keywords: frontmatter.tags,
+    author: personJsonLd,
+  };
 
   await incrementView(id, slug);
   const { data: stats } = await getPostStats(id);
 
   return (
     <>
+      <JsonLd data={blogPostingJsonLd} />
       <TableOfContents
         headings={headings}
         className="sm:animate-fade-left opacity-0 sm:opacity-100"

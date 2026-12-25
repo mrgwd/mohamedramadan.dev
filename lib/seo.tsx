@@ -77,3 +77,27 @@ export function toISODate(value: unknown) {
     : new Date(String(value));
   return isNaN(date.getTime()) ? undefined : date.toISOString();
 }
+
+export const personJsonLd = {
+  "@type": "Person",
+  "@id": `${SITE_URL}/#person`,
+  name: AUTHOR_NAME,
+  url: SITE_URL,
+  jobTitle: "Frontend Engineer",
+  sameAs: [
+    `https://x.com/${SOCIALS.twitter.replace("@", "")}`,
+    `https://github.com/${SOCIALS.github}`,
+    `https://www.linkedin.com/in/${SOCIALS.linkedin}`,
+  ],
+};
+
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
+}
