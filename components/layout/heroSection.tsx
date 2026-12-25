@@ -44,7 +44,9 @@ function HeroSectionBackLink({
         href={href}
         className={cn("animate-fade-up absolute top-0 opacity-0", className)}
       >
-        <h2>{children}</h2>
+        <span className="block [font-family:HeadingsFont,system-ui,sans-serif]">
+          {children}
+        </span>
       </Link>
     </ViewTransition>
   );

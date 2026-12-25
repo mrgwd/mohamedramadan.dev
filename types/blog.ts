@@ -5,6 +5,8 @@ export interface PostMeta {
   lang?: string;
   tags?: string[];
   createdAt: string;
+  updatedAt?: string;
+  author?: string;
 }
 export interface Post {
   content?: string;

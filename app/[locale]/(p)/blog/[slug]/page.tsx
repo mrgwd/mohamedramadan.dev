@@ -17,6 +17,17 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { incrementView } from "@/lib/actions";
 import { getPostStats } from "@/utils/blog.ts/getPostStats";
+import {
+  absoluteUrl,
+  AUTHOR_NAME,
+  getAlternates,
+  getOpenGraph,
+  JsonLd,
+  localizedPath,
+  personJsonLd,
+  toISODate,
+  twitterDefaults,
+} from "@/lib/seo";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -37,23 +48,26 @@ export async function generateMetadata({
   const { frontmatter } = post;
   const title = frontmatter.title;
   const description = frontmatter.description?.slice(0, 160) || "";
+  const path = `/blog/${slug}`;
 
   return {
     title,
     description,
     keywords: frontmatter.tags,
-    authors: frontmatter.author ? [{ name: frontmatter.author }] : undefined,
+    authors: [{ name: frontmatter.author ?? AUTHOR_NAME }],
+    alternates: getAlternates(locale, path),
     openGraph: {
+      ...getOpenGraph(locale, path),
       title,
       description,
       type: "article",
-      locale,
-      publishedTime: frontmatter.createdAt,
-      modifiedTime: frontmatter.updatedAt,
+      publishedTime: toISODate(frontmatter.createdAt),
+      modifiedTime: toISODate(frontmatter.updatedAt),
+      authors: [frontmatter.author ?? AUTHOR_NAME],
       tags: frontmatter.tags,
     },
     twitter: {
-      card: "summary_large_image",
+      ...twitterDefaults,
       title,
       description,
     },
@@ -88,12 +102,27 @@ export default async function Post({
   }
 
   const { content, frontmatter, headings } = post;
+  const postUrl = absoluteUrl(localizedPath(locale, `/blog/${slug}`));
+  const blogPostingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: frontmatter.title,
+    description: frontmatter.description,
+    url: postUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+    inLanguage: locale,
+    datePublished: toISODate(frontmatter.createdAt),
+    dateModified: toISODate(frontmatter.updatedAt ?? frontmatter.createdAt),
+    keywords: frontmatter.tags,
+    author: personJsonLd,
+  };
 
   await incrementView(id, slug);
   const { data: stats } = await getPostStats(id);
 
   return (
     <>
+      <JsonLd data={blogPostingJsonLd} />
       <TableOfContents
         headings={headings}
         className="sm:animate-fade-left opacity-0 sm:opacity-100"

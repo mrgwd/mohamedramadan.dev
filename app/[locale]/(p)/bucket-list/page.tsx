@@ -3,6 +3,7 @@ import HeroSection from "@/components/layout/heroSection";
 import { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getAlternates, getOpenGraph, twitterDefaults } from "@/lib/seo";
 import { use } from "react";
 
 export async function generateMetadata({
@@ -14,18 +15,15 @@ export async function generateMetadata({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "bucket-list" });
 
+  const title = t("metadata.title");
+  const description = t("metadata.description");
   return {
-    title: t("metadata.title"),
-    description: t("metadata.description"),
+    title,
+    description,
     keywords: t.raw("metadata.keywords"),
-    openGraph: {
-      title: t("metadata.title"),
-      description: t("metadata.description"),
-    },
-    twitter: {
-      title: t("metadata.title"),
-      description: t("metadata.description"),
-    },
+    alternates: getAlternates(locale, "/bucket-list"),
+    openGraph: { ...getOpenGraph(locale, "/bucket-list"), title, description },
+    twitter: { ...twitterDefaults, title, description },
   };
 }
 
